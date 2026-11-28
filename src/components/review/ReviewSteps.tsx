@@ -3,12 +3,15 @@ import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { db } from '../../db/db'
 import {
   captureToInbox,
+  completeAction,
   completeProject,
   deleteAction,
   deleteProject,
+  reopenAction,
   updateProject,
 } from '../../db/operations'
 import { setReviewSubDone, toggleReviewSub } from '../../db/weeklyReview'
+import { showUndo } from '../../lib/undoSnack'
 import { getHiddenInboxKeys, setHiddenInboxKeys } from '../../lib/weeklyReviewTemplate'
 import { formatShortDate, startOfToday, startOfWorkday } from '../../lib/date'
 import { isProjectStalled, stalledMessage } from '../../lib/projectHealth'
@@ -765,13 +768,43 @@ type SomedayItem =
 
 const SOMEDAY_PREVIEW = 8
 
-export function SomedayStep() {
+// "Keep" means "I looked, leave it parked". It's remembered for the whole review week, so leaving the review and coming
+// back (or going to another step and returning) doesn't make you go through the same items again. A new week starts clean.
+const KEPT_KEY = 'gtd.review.keptSomeday'
+
+function readKept(weekStart: number): Set<string> {
+  try {
+    const saved = JSON.parse(localStorage.getItem(KEPT_KEY) ?? 'null') as { week?: number; ids?: unknown } | null
+    return saved?.week === weekStart && Array.isArray(saved.ids)
+      ? new Set(saved.ids.filter((id): id is string => typeof id === 'string'))
+      : new Set()
+  } catch {
+    return new Set()
+  }
+}
+
+function writeKept(weekStart: number, ids: Set<string>) {
+  try {
+    localStorage.setItem(KEPT_KEY, JSON.stringify({ week: weekStart, ids: [...ids] }))
+  } catch {
+    // Not remembering just means they show again.
+  }
+}
+
+export function SomedayStep({ weekStart }: { weekStart: number }) {
   const actions = useLiveQuery(() => db.actions.where('status').equals('someday').toArray())
   const projects = useLiveQuery(() => db.projects.where('status').equals('someday').toArray())
-  const [kept, setKept] = useState<Set<string>>(new Set())
+  const [kept, setKeptState] = useState<Set<string>>(() => readKept(weekStart))
+  const setKept = (next: Set<string>) => {
+    setKeptState(next)
+    writeKept(weekStart, next)
+  }
   const [showAll, setShowAll] = useState(false)
   const [clarifying, setClarifying] = useState<Action | null>(null)
   const [deleting, setDeleting] = useState<SomedayItem | null>(null)
+  // Opening one to see its details is a window over the list, so closing it drops you straight back where you were.
+  const [viewingAction, setViewingAction] = useState<Action | null>(null)
+  const [viewingProject, setViewingProject] = useState<Project | null>(null)
 
   const items = useMemo<SomedayItem[]>(
     () =>
@@ -788,11 +821,29 @@ export function SomedayStep() {
 
   if (actions === undefined || projects === undefined) return null
   if (items.length === 0) {
-    return kept.size > 0 ? <Good>That's all of them.</Good> : <Calm>Nothing parked here.</Calm>
+    return kept.size > 0 ? (
+      <div>
+        <Good>That's all of them.</Good>
+        <MoreLink onClick={() => setKept(new Set())}>{kept.size} kept this review · bring them back</MoreLink>
+      </div>
+    ) : (
+      <Calm>Nothing parked here.</Calm>
+    )
   }
 
   const shown = showAll ? items : items.slice(0, SOMEDAY_PREVIEW)
   const btn = 'rounded-md bg-neutral-800 px-2 py-1 text-xs'
+
+  // Something parked that you've actually already done: mark it completed, with an Undo that puts it back on Someday.
+  const markDone = (item: SomedayItem) => {
+    if (item.kind === 'project') {
+      void completeProject(item.project.id)
+      showUndo(`Completed “${item.project.title}”`, () => void updateProject(item.project.id, { status: 'someday', completedAt: undefined }))
+    } else {
+      void completeAction(item.action.id)
+      showUndo(`Completed “${item.action.title}”`, () => void reopenAction(item.action.id))
+    }
+  }
 
   return (
     <div>
@@ -801,12 +852,16 @@ export function SomedayStep() {
       </Label>
       <List>
         {shown.map((item) => (
-          <div key={item.id} className="flex items-center justify-between gap-3 py-2">
-            <span className="min-w-0 flex-1 truncate text-sm text-neutral-100">
+          <div key={item.id} className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1.5 py-2 md:flex-nowrap">
+            <button
+              onClick={() => (item.kind === 'project' ? setViewingProject(item.project) : setViewingAction(item.action))}
+              title="See the details"
+              className="min-w-0 flex-1 truncate text-left text-sm text-neutral-100 hover:underline"
+            >
               {item.kind === 'project' ? '📁 ' : ''}
               {item.kind === 'project' ? item.project.title : item.action.title}
-            </span>
-            <div className="flex shrink-0 gap-1.5">
+            </button>
+            <div className="flex shrink-0 basis-full gap-1.5 md:basis-auto">
               <button
                 onClick={() =>
                   item.kind === 'project' ? void updateProject(item.project.id, { status: 'active' }) : setClarifying(item.action)
@@ -817,11 +872,18 @@ export function SomedayStep() {
                 Activate
               </button>
               <button
-                onClick={() => setKept((prev) => new Set(prev).add(item.id))}
+                onClick={() => setKept(new Set(kept).add(item.id))}
                 title="Leave it parked"
                 className={`${btn} text-neutral-400 hover:bg-neutral-700`}
               >
                 Keep
+              </button>
+              <button
+                onClick={() => markDone(item)}
+                title="Already done — mark it completed"
+                className={`${btn} text-emerald-400/90 hover:bg-emerald-600 hover:text-white`}
+              >
+                Done
               </button>
               <button
                 onClick={() => setDeleting(item)}
@@ -834,11 +896,21 @@ export function SomedayStep() {
           </div>
         ))}
       </List>
-      {!showAll && items.length > SOMEDAY_PREVIEW && (
-        <MoreLink onClick={() => setShowAll(true)}>Show the other {items.length - SOMEDAY_PREVIEW}</MoreLink>
-      )}
+      {/* Each link on its own line, so the two never run together into one sentence. */}
+      <div className="flex flex-col items-start">
+        {!showAll && items.length > SOMEDAY_PREVIEW && (
+          <MoreLink onClick={() => setShowAll(true)}>Show the other {items.length - SOMEDAY_PREVIEW}</MoreLink>
+        )}
+        {kept.size > 0 && (
+          <MoreLink onClick={() => setKept(new Set())}>
+            {kept.size} kept this review · bring them back
+          </MoreLink>
+        )}
+      </div>
 
       {clarifying && <ClarifyModal item={clarifying} onClose={() => setClarifying(null)} />}
+      {viewingAction && <EditActionModal action={viewingAction} onClose={() => setViewingAction(null)} />}
+      {viewingProject && <EditProjectModal project={viewingProject} onClose={() => setViewingProject(null)} />}
       {deleting && (
         <ConfirmDialog
           message={

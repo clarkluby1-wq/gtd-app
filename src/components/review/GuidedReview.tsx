@@ -106,8 +106,8 @@ const COPY: Record<StepKey, { question: string; hint?: string; short?: string }>
   },
   'gate-current': { question: 'Get Current ✓' },
   'someday-maybe': {
-    question: 'Anything ready to wake up — or let go?',
-    hint: 'Activate it, keep it parked, or delete it.',
+    question: 'Someday / Maybe',
+    hint: 'Anything ready to wake up — or let go? Activate it, keep it parked, or delete it.',
     short: 'Someday / Maybe',
   },
   'areas-of-focus': {
@@ -440,7 +440,7 @@ function StepBody({
     case 'projects':
       return <ProjectsStep />
     case 'someday-maybe':
-      return <SomedayStep />
+      return <SomedayStep weekStart={weekStart} />
     case 'areas-of-focus':
       return <AreasStep />
     case 'creative':

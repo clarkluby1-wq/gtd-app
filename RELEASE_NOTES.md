@@ -4,6 +4,13 @@ What's changed in the GTD app, in plain language — newest first.
 
 ---
 
+## November 27, 2026
+
+**The Weekly Review's Someday step is titled "Someday / Maybe"**
+The step used to be headed "Anything ready to wake up — or let go?", which didn't say what list you were looking at. It's now headed "Someday / Maybe", with "Anything ready to wake up — or let go? Activate it, keep it parked, or delete it." underneath. The list itself works as before, for a quick scan. New: **tap any item's name to see its details** (a project opens its outcome and notes, an action opens its full editor). The details open as a window over the list, so closing it, with the Close button or Esc, drops you straight back where you were in the review. As you Keep, Activate or Delete items, the hidden ones below move up into view automatically. **"Keep" is now remembered for the whole review week.** Before, if you left the review and came back to Someday / Maybe, everything you'd already looked at showed up again as if you'd done nothing. Now the items you kept stay out of the way, and a line at the bottom ("12 kept this review · bring them back") lets you show them again if you want. A new week starts clean. (Activate, Done and Delete were already remembered, because they change the item itself.) There's also a **Done** button on each item, for things you've already finished while they were parked. It marks the action or project completed, with an Undo that puts it back on Someday. On a phone, the buttons now sit on their own line under the name so long titles stay readable.
+
+---
+
 ## November 26, 2026
 
 **A Weekly Review that gets to the point, and some fixes from using it**
