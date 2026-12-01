@@ -4,7 +4,7 @@ import { BigThree } from '../components/BigThree'
 import { useTodayPinCount, useTodayShortList } from '../lib/shortList'
 import { TaskRow } from '../components/TaskRow'
 import { startOfDay, startOfToday } from '../lib/date'
-import { staleNextActions } from '../lib/staleness'
+import { STALE_AFTER_DAYS, staleNextActions } from '../lib/staleness'
 import { describeStatus } from '../lib/reviewSchedule'
 import { useFeatures } from '../lib/levels'
 import { useReviewStatus } from '../lib/useReviewStatus'
@@ -95,7 +95,7 @@ export function TodayHomeView({
 
       {staleCount > 0 && (
         <button onClick={onViewStale} className="-mt-3 mb-6 block text-sm text-amber-400 hover:text-amber-300">
-          {staleCount} Next {staleCount === 1 ? 'Action' : 'Actions'} untouched for over a week →
+          {staleCount} Next {staleCount === 1 ? 'Action' : 'Actions'} untouched for over {STALE_AFTER_DAYS} days →
         </button>
       )}
 

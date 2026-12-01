@@ -4,6 +4,29 @@ What's changed in the GTD app, in plain language — newest first.
 
 ---
 
+## December 1, 2026
+
+**Capture a Waiting For right from the capture bar: "@waitingfor"**
+End or start a note with **@waitingfor** (or the shorter **@waiting** or **@wf**), as in "Contract from the landlord @waitingfor", and it skips the Inbox and goes straight onto your Waiting For list. A small line under the bar confirms it ("→ Waiting For") with an optional **"On whom?"** box. Type a name, or tap one of the names you've used before. Leave it blank and the item still saves, appearing under "No name yet" in Waiting For until you add one. Type "@w" and a **⏳ @waitingfor** button appears for you to tap. It combines with "p1" and works the same way as the other shorthand: only as a separate word at the very start or end ("email waitingfor@x.com" is left alone), with a confirmation and Undo.
+
+**Waiting For rows fit on a phone again**
+On a phone, the three buttons on each Waiting For (Followed up, Snooze and 🌙 Someday) were wider than the screen, so Someday was cut off. They now wrap onto a second line when the screen is narrow. On a computer they stay on one line.
+
+---
+
+## November 29, 2026
+
+**A calmer Weekly Review: no confetti**
+While you're in the guided Weekly Review there's no confetti, no pulse and no celebration anywhere: not on the "Get Clear / Get Current done" screens, not when you tick something off, and not when you finish. The finish screen now just shows a quiet ✓. Everywhere else in the app, your celebration setting works as before.
+
+**"Untouched" now means 10 days, not a week**
+A Next Action counts as stale once it has gone more than 10 days without being touched. That's reflected everywhere: Today's line ("14 Next Actions untouched for over 10 days"), the "Untouched 10+ days" filter on Next Actions, the Weekly Review, and the Dashboard (whose tiers are now 10+, 20+ and 30+ days).
+
+**A prompt to park long-standing to-dos in Someday / Maybe**
+In the Weekly Review's Next Actions step, and on the Next Actions screen when you open the untouched ones, each stale item now shows how long it's been untouched ("untouched 40 days") with a **🌙 Someday** button. A short line explains: "Something that's sat this long may not be real right now. Finish it, give it a first step, or park it in Someday / Maybe. It isn't deleted." Moving it has an Undo, and the item comes back exactly as it was.
+
+---
+
 ## November 27, 2026
 
 **The Weekly Review's Someday step is titled "Someday / Maybe"**

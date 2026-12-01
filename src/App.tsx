@@ -64,7 +64,7 @@ function App() {
   const [processInboxOnOpen, setProcessInboxOnOpen] = useState(false)
   // Bumped on every request so the Inbox restarts even when you're already looking at it.
   const [inboxRun, setInboxRun] = useState(0)
-  // Set when Today's "untouched for over a week" line sends you to Next Actions already narrowed to those.
+  // Set when Today's "untouched for over 10 days" line sends you to Next Actions already narrowed to those.
   const [nextStaleOnly, setNextStaleOnly] = useState(false)
   // The guided flow you stepped out of by following one of its links (to the Inbox, Calendar…), so a slim bar can
   // take you straight back to the same place. Cleared when you return, dismiss it, or finish the flow.

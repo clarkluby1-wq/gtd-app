@@ -16,9 +16,9 @@ export function daysUntouched(a: Action) {
 }
 
 /** Untouched for more than this many days counts as stale. */
-export const STALE_AFTER_DAYS = 7
+export const STALE_AFTER_DAYS = 10
 
-/** Next Actions untouched (created, edited, or reclarified) for more than 7 days. */
+/** Next Actions untouched (created, edited, or reclarified) for more than STALE_AFTER_DAYS days. */
 export function staleNextActions(actions: Action[], somedayProjectIds: Set<string>) {
   return actions
     .filter((a) => a.status === 'next')

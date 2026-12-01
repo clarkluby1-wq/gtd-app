@@ -9,6 +9,7 @@ import { SortableTaskRow } from '../components/SortableTaskRow'
 import { matchesNextFilters, type NextFilters } from '../lib/nextFilters'
 import { useDragReorder } from '../lib/useDragReorder'
 import { startOfWorkday } from '../lib/date'
+import { SomedayButton } from '../components/SomedayButton'
 import { daysUntouched, STALE_AFTER_DAYS } from '../lib/staleness'
 import { useSomedayProjectIds } from '../lib/useSomedayProjectIds'
 import { isOnShortList, SHORT_LIST_MAX_WORD, sortShortList, useShortListDrag, useTodayPinCount } from '../lib/shortList'
@@ -62,6 +63,14 @@ export function NextActionsView({
       showBigThreePin
       pinnedTodayCount={pinnedTodayCount}
       onOpenProject={onOpenProject}
+      extraAction={
+        staleOnly && daysUntouched(a) > STALE_AFTER_DAYS ? (
+          <span className="flex shrink-0 items-center gap-2">
+            <span className="text-xs text-neutral-500">untouched {daysUntouched(a)} days</span>
+            <SomedayButton action={a} />
+          </span>
+        ) : undefined
+      }
     />
   )
 

@@ -13,7 +13,7 @@ import type { Action, AreaOfFocus, Project } from '../db/types'
 const ACCENT = '#10b981' // emerald-500 — this app's existing brand accent
 const GRID = '#2c2c2a'
 const STATUS = { good: '#0ca30c', warning: '#fab219', critical: '#d03b3b' }
-const STALE_TIER_COLOR = { 7: '#fab219', 14: '#f2994a', 30: '#d03b3b' }
+const STALE_TIER_COLOR = { 10: '#fab219', 20: '#f2994a', 30: '#d03b3b' }
 
 function polar(cx: number, cy: number, r: number, angleDeg: number) {
   const rad = ((angleDeg - 90) * Math.PI) / 180
@@ -356,8 +356,8 @@ function StaleNextActions({
   stale: { action: Action; days: number }[]
   onViewAll: () => void
 }) {
-  const over7 = stale.length
-  const over14 = stale.filter((x) => x.days > 14).length
+  const over10 = stale.length
+  const over20 = stale.filter((x) => x.days > 20).length
   const over30 = stale.filter((x) => x.days > 30).length
 
   return (
@@ -372,13 +372,13 @@ function StaleNextActions({
         </span>
       </div>
 
-      {over7 === 0 ? (
-        <p className="text-sm text-neutral-500">Nothing stale — every Next Action has been touched this week.</p>
+      {over10 === 0 ? (
+        <p className="text-sm text-neutral-500">Nothing stale — every Next Action has been touched in the last 10 days.</p>
       ) : (
         <>
           <div className="flex gap-3">
-            <StaleTile label="7+ days" count={over7} color={STALE_TIER_COLOR[7]} />
-            <StaleTile label="14+ days" count={over14} color={STALE_TIER_COLOR[14]} />
+            <StaleTile label="10+ days" count={over10} color={STALE_TIER_COLOR[10]} />
+            <StaleTile label="20+ days" count={over20} color={STALE_TIER_COLOR[20]} />
             <StaleTile label="30+ days" count={over30} color={STALE_TIER_COLOR[30]} />
           </div>
           <button onClick={onViewAll} className="mt-3 text-xs text-emerald-400 hover:text-emerald-300">

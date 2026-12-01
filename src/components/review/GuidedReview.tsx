@@ -2,7 +2,7 @@ import { useLiveQuery } from 'dexie-react-hooks'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { db } from '../../db/db'
 import { finishReview, saveGuidedStep, setReviewItemDone } from '../../db/weeklyReview'
-import { celebrate, originOf } from '../../lib/celebrate'
+import { setCelebrationsPaused } from '../../lib/celebrate'
 import { formatShortDate } from '../../lib/date'
 import { describeStatus, getReviewSchedule } from '../../lib/reviewSchedule'
 import { isItemDone, normalizeChecklist, type ReviewPhase } from '../../lib/weeklyReviewTemplate'
@@ -157,6 +157,11 @@ export function GuidedReview({
   // Set when you jump back to a skipped step from the recap, so finishing it takes you straight back there.
   const [returnToRecap, setReturnToRecap] = useState(false)
   const [showWins, setShowWins] = useState(false)
+  // The review is a calm place: no confetti or pulses while you're in it, even when you tick something off.
+  useEffect(() => {
+    setCelebrationsPaused(true)
+    return () => setCelebrationsPaused(false)
+  }, [])
   const [openedAt] = useState(() => Date.now())
   const allReviews = useLiveQuery(() => db.weeklyReviews.toArray())
 
@@ -213,8 +218,8 @@ export function GuidedReview({
     return (
       <Frame stripIndex={FLOW.length} onPause={onExit} onJump={() => {}}>
         <div className="py-8 text-center">
-          <div className="mb-2 text-4xl" aria-hidden>
-            🎉
+          <div className="mb-2 text-4xl text-emerald-400" aria-hidden>
+            ✓
           </div>
           <h1 className="mb-2 text-2xl font-semibold text-neutral-100">Review complete</h1>
           <p className="mb-1 text-sm text-neutral-400">Your system is current, and so are you.</p>
@@ -334,9 +339,8 @@ export function GuidedReview({
           )}
           {isRecap ? (
             <FinishButton
-              onFinish={async (el) => {
+              onFinish={async () => {
                 await finishReview(weekStart)
-                celebrate(originOf(el), 'big')
                 setFinished(true)
               }}
             />
@@ -520,11 +524,6 @@ function Gate({
   onBack: () => void
 }) {
   const inbox = useLiveQuery(() => db.actions.where('status').equals('inbox').count())
-
-  // A small burst when the phase closes — the confetti setting still decides how much.
-  useEffect(() => {
-    celebrate({ x: window.innerWidth / 2, y: window.innerHeight / 3 }, 'normal')
-  }, [])
 
   const message =
     kind === 'clear'

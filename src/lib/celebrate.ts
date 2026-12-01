@@ -48,9 +48,16 @@ function ringPulse({ x, y }: Origin) {
  * Subtle: just the ring, with confetti reserved for milestones.
  * Off: nothing. Confetti also skips itself when the OS asks for reduced motion.
  */
+let paused = false
+
+/** Switch every celebration off for a stretch (the Weekly Review is a calm place) and back on afterwards. */
+export function setCelebrationsPaused(value: boolean) {
+  paused = value
+}
+
 export function celebrate(origin: Origin, tier: CelebrationTier = 'normal') {
   const level = getCelebrationLevel()
-  if (level === 'off') return
+  if (level === 'off' || paused) return
 
   ringPulse(origin)
   if (level === 'subtle' && tier === 'normal') return

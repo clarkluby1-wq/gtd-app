@@ -1,6 +1,7 @@
-import { logFollowUp, restoreAction, sendToSomeday, snoozeWaiting, undoLastFollowUp } from '../db/operations'
+import { logFollowUp, snoozeWaiting, undoLastFollowUp } from '../db/operations'
 import { formatShortDate } from '../lib/date'
 import { showUndo } from '../lib/undoSnack'
+import { SomedayButton } from './SomedayButton'
 import { isSnoozed, SNOOZE_CHOICES, snoozeWakeTime, wasFollowedUpToday, type SnoozeChoice } from '../lib/waiting'
 import type { Action } from '../db/types'
 
@@ -40,7 +41,7 @@ export function FollowUpControl({ action, onLogged }: { action: Action; onLogged
   }
 
   return (
-    <span className="flex shrink-0 items-center gap-2">
+    <span className="flex flex-wrap items-center gap-2 md:shrink-0 md:flex-nowrap">
       <button
         onClick={() => {
           void logFollowUp(action.id)
@@ -65,18 +66,7 @@ export function FollowUpControl({ action, onLogged }: { action: Action; onLogged
           </option>
         ))}
       </select>
-      <button
-        onClick={() => {
-          // Keep a copy so a wrong tap can be undone: it comes back as the Waiting For it was.
-          const before = { ...action }
-          void sendToSomeday(action.id)
-          showUndo(`Moved “${action.title}” to Someday/Maybe`, () => void restoreAction(before))
-        }}
-        title="Not waiting on this any more, or no longer chasing it: park it in Someday/Maybe"
-        className="shrink-0 rounded-md border border-neutral-700 px-2 py-1 text-xs text-neutral-300 hover:border-amber-700 hover:bg-amber-950/30 hover:text-amber-300"
-      >
-        🌙 Someday
-      </button>
+      <SomedayButton action={action} title="Not waiting on this any more, or no longer chasing it: park it in Someday/Maybe" />
     </span>
   )
 }

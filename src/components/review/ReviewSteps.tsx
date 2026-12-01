@@ -16,7 +16,8 @@ import { getHiddenInboxKeys, setHiddenInboxKeys } from '../../lib/weeklyReviewTe
 import { formatShortDate, startOfToday, startOfWorkday } from '../../lib/date'
 import { isProjectStalled, stalledMessage } from '../../lib/projectHealth'
 import { SHORT_LIST_MAX_WORD } from '../../lib/shortList'
-import { staleNextActions } from '../../lib/staleness'
+import { daysUntouched, STALE_AFTER_DAYS, staleNextActions } from '../../lib/staleness'
+import { SomedayButton } from '../SomedayButton'
 import { useSomedayProjectIds } from '../../lib/useSomedayProjectIds'
 import { isSnoozed, needsNudge, waitingStartedAt } from '../../lib/waiting'
 import type { Action, Project, WeeklyReviewChecklistItem } from '../../db/types'
@@ -448,16 +449,36 @@ export function NextActionsStep() {
       {!showAll && (
         <>
           {stale.length === 0 ? (
-            <Good>Nothing stale — every Next Action has been touched this week.</Good>
+            <Good>Nothing stale — every Next Action has been touched in the last {STALE_AFTER_DAYS} days.</Good>
           ) : (
-            <Label tone="text-amber-400">Untouched for over a week · {stale.length}</Label>
+            <>
+              <Label tone="text-amber-400">
+                Untouched for over {STALE_AFTER_DAYS} days · {stale.length}
+              </Label>
+              <p className="mb-2 text-xs text-neutral-500">
+                Something that's sat this long may not be real right now. Finish it, give it a first step, or park it in
+                Someday / Maybe. It isn't deleted.
+              </p>
+            </>
           )}
         </>
       )}
       {shown.length > 0 && (
         <List>
           {shown.map((a) => (
-            <TaskRow key={a.id} action={a} showProject />
+            <TaskRow
+              key={a.id}
+              action={a}
+              showProject
+              extraAction={
+                daysUntouched(a) > STALE_AFTER_DAYS ? (
+                  <span className="flex shrink-0 items-center gap-2">
+                    <span className="text-xs text-neutral-500">untouched {daysUntouched(a)} days</span>
+                    <SomedayButton action={a} />
+                  </span>
+                ) : undefined
+              }
+            />
           ))}
         </List>
       )}

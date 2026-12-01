@@ -29,17 +29,22 @@ export async function captureToInbox(title: string) {
  * Capture something you've already decided about ("Pick up milk @errands p1"): it skips the Inbox and goes straight
  * to Next Actions, with its context and, if asked, a star on today's Short List. Counts as a capture like any other.
  */
-export async function captureAsNextAction(title: string, opts: { star: boolean; contextId?: string }) {
+export async function captureAsNextAction(
+  title: string,
+  opts: { star: boolean; contextId?: string; waiting?: { on: string } },
+) {
   const now = Date.now()
   const action: Action = {
     id: uuid(),
     title: title.trim(),
-    status: 'next',
+    status: opts.waiting ? 'waiting' : 'next',
     createdAt: now,
     clarifiedAt: now,
     touchedAt: now,
     order: now,
     contextId: opts.contextId,
+    // A Waiting For needn't be named at capture; with no name it sits under "No name yet" until you add one.
+    ...(opts.waiting ? { waitingOn: opts.waiting.on.trim() || undefined, waitingSince: now } : {}),
     ...(opts.star ? { bigThreeDate: startOfWorkday(), shortListOrder: now } : {}),
   }
   await db.transaction('rw', db.actions, db.captureEvents, async () => {
